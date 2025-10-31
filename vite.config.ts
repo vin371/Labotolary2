@@ -5,6 +5,10 @@
 
   export default defineConfig({
     plugins: [react()],
+    esbuild: {
+      // Remove console.log in production
+      drop: ['console', 'debugger'],
+    },
     resolve: {
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       alias: {
@@ -51,6 +55,59 @@
     build: {
       target: 'esnext',
       outDir: 'build',
+      chunkSizeWarningLimit: 1000,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            // Vendor chunks
+            'react-vendor': ['react', 'react-dom'],
+            'radix-vendor': [
+              '@radix-ui/react-accordion',
+              '@radix-ui/react-alert-dialog',
+              '@radix-ui/react-aspect-ratio',
+              '@radix-ui/react-checkbox',
+              '@radix-ui/react-collapsible',
+              '@radix-ui/react-context-menu',
+              '@radix-ui/react-dialog',
+              '@radix-ui/react-dropdown-menu',
+              '@radix-ui/react-hover-card',
+              '@radix-ui/react-label',
+              '@radix-ui/react-menubar',
+              '@radix-ui/react-navigation-menu',
+              '@radix-ui/react-popover',
+              '@radix-ui/react-progress',
+              '@radix-ui/react-radio-group',
+              '@radix-ui/react-scroll-area',
+              '@radix-ui/react-select',
+              '@radix-ui/react-separator',
+              '@radix-ui/react-slider',
+              '@radix-ui/react-slot',
+              '@radix-ui/react-switch',
+              '@radix-ui/react-tabs',
+              '@radix-ui/react-toggle',
+              '@radix-ui/react-toggle-group',
+              '@radix-ui/react-tooltip'
+            ],
+            'utils-vendor': [
+              'class-variance-authority',
+              'clsx',
+              'tailwind-merge',
+              'cmdk',
+              'lucide-react'
+            ],
+            'chart-vendor': ['recharts'],
+            'form-vendor': ['react-hook-form', 'react-day-picker'],
+            'ui-vendor': [
+              'embla-carousel-react',
+              'input-otp',
+              'next-themes',
+              'react-resizable-panels',
+              'sonner',
+              'vaul'
+            ]
+          }
+        }
+      }
     },
     server: {
       port: 3000,

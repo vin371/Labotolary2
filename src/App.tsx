@@ -1,19 +1,28 @@
-import { useState } from "react";
-import { HomePage } from "./components/HomePage";
-import { LoginPage } from "./components/LoginPage";
-import { ForgotPasswordPage } from "./components/ForgotPasswordPage";
-import { RegisterPage } from "./components/RegisterPage";
-import { AppLayout } from "./components/AppLayout";
-import { PatientDashboard } from "./components/PatientDashboard";
-import { AdminDashboardComplete } from "./components/AdminDashboardComplete";
-import { LabUserDashboard } from "./components/LabUserDashboard";
-import { ManagerDashboardComplete } from "./components/ManagerDashboardComplete";
-import { ServiceDashboard } from "./components/ServiceDashboard";
-import { ChangePasswordPage } from "./components/ChangePasswordPage";
+import { useState, Suspense, lazy } from "react";
 import { Toaster } from "./components/ui/sonner";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AuthUser } from "./types/auth";
 import { hasPermission } from "./types/auth";
+
+// Lazy load components
+const HomePage = lazy(() => import("./components/HomePage").then(module => ({ default: module.HomePage })));
+const LoginPage = lazy(() => import("./components/LoginPage").then(module => ({ default: module.LoginPage })));
+const ForgotPasswordPage = lazy(() => import("./components/ForgotPasswordPage").then(module => ({ default: module.ForgotPasswordPage })));
+const RegisterPage = lazy(() => import("./components/RegisterPage").then(module => ({ default: module.RegisterPage })));
+const AppLayout = lazy(() => import("./components/AppLayout").then(module => ({ default: module.AppLayout })));
+const PatientDashboard = lazy(() => import("./components/PatientDashboard").then(module => ({ default: module.PatientDashboard })));
+const AdminDashboardComplete = lazy(() => import("./components/AdminDashboardComplete").then(module => ({ default: module.AdminDashboardComplete })));
+const LabUserDashboard = lazy(() => import("./components/LabUserDashboard").then(module => ({ default: module.LabUserDashboard })));
+const ManagerDashboardComplete = lazy(() => import("./components/ManagerDashboardComplete").then(module => ({ default: module.ManagerDashboardComplete })));
+const ServiceDashboard = lazy(() => import("./components/ServiceDashboard").then(module => ({ default: module.ServiceDashboard })));
+const ChangePasswordPage = lazy(() => import("./components/ChangePasswordPage").then(module => ({ default: module.ChangePasswordPage })));
+
+// Loading component
+const LoadingSpinner = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+  </div>
+);
 
 type PageView = "home" | "login" | "forgot-password" | "register" | "app" | "change-password";
 
@@ -66,7 +75,9 @@ function AppContent() {
   if (currentPage === "home") {
     return (
       <>
-        <HomePage onNavigateToLogin={handleNavigateToLogin} />
+        <Suspense fallback={<LoadingSpinner />}>
+          <HomePage onNavigateToLogin={handleNavigateToLogin} />
+        </Suspense>
         <Toaster />
       </>
     );
@@ -75,11 +86,13 @@ function AppContent() {
   if (currentPage === "login" && !user) {
     return (
       <>
-        <LoginPage
-          onLogin={handleLogin}
-          onNavigateToForgotPassword={handleNavigateToForgotPassword}
-          onNavigateToRegister={handleNavigateToRegister}
-        />
+        <Suspense fallback={<LoadingSpinner />}>
+          <LoginPage
+            onLogin={handleLogin}
+            onNavigateToForgotPassword={handleNavigateToForgotPassword}
+            onNavigateToRegister={handleNavigateToRegister}
+          />
+        </Suspense>
         <Toaster />
       </>
     );
@@ -88,7 +101,9 @@ function AppContent() {
   if (currentPage === "forgot-password") {
     return (
       <>
-        <ForgotPasswordPage onBackToLogin={handleBackToLogin} />
+        <Suspense fallback={<LoadingSpinner />}>
+          <ForgotPasswordPage onBackToLogin={handleBackToLogin} />
+        </Suspense>
         <Toaster />
       </>
     );
@@ -97,10 +112,12 @@ function AppContent() {
   if (currentPage === "register") {
     return (
       <>
-        <RegisterPage
-          onRegisterSuccess={handleRegisterSuccess}
-          onNavigateToLogin={handleBackToLogin}
-        />
+        <Suspense fallback={<LoadingSpinner />}>
+          <RegisterPage
+            onRegisterSuccess={handleRegisterSuccess}
+            onNavigateToLogin={handleBackToLogin}
+          />
+        </Suspense>
         <Toaster />
       </>
     );
@@ -109,10 +126,12 @@ function AppContent() {
   if (currentPage === "change-password") {
     return (
       <>
-        <ChangePasswordPage
-          onSuccess={handleChangePasswordSuccess}
-          onCancel={() => setCurrentPage("app")}
-        />
+        <Suspense fallback={<LoadingSpinner />}>
+          <ChangePasswordPage
+            onSuccess={handleChangePasswordSuccess}
+            onCancel={() => setCurrentPage("app")}
+          />
+        </Suspense>
         <Toaster />
       </>
     );
@@ -123,10 +142,12 @@ function AppContent() {
     if (user.role === "patient") {
       return (
         <>
-          <PatientDashboard 
-            onLogout={handleLogout}
-            patientName={user.fullName}
-          />
+          <Suspense fallback={<LoadingSpinner />}>
+            <PatientDashboard 
+              onLogout={handleLogout}
+              patientName={user.fullName}
+            />
+          </Suspense>
           <Toaster />
         </>
       );
@@ -136,10 +157,12 @@ function AppContent() {
     if (user.role === "admin") {
       return (
         <>
-          <AdminDashboardComplete 
-            onLogout={handleLogout}
-            adminName={user.fullName}
-          />
+          <Suspense fallback={<LoadingSpinner />}>
+            <AdminDashboardComplete 
+              onLogout={handleLogout}
+              adminName={user.fullName}
+            />
+          </Suspense>
           <Toaster />
         </>
       );
@@ -149,10 +172,12 @@ function AppContent() {
     if (user.role === "manager") {
       return (
         <>
-          <ManagerDashboardComplete 
-            onLogout={handleLogout}
-            managerName={user.fullName}
-          />
+          <Suspense fallback={<LoadingSpinner />}>
+            <ManagerDashboardComplete 
+              onLogout={handleLogout}
+              managerName={user.fullName}
+            />
+          </Suspense>
           <Toaster />
         </>
       );
@@ -162,10 +187,12 @@ function AppContent() {
     if (user.role === "lab_user") {
       return (
         <>
-          <LabUserDashboard 
-            onLogout={handleLogout}
-            labUserName={user.fullName}
-          />
+          <Suspense fallback={<LoadingSpinner />}>
+            <LabUserDashboard 
+              onLogout={handleLogout}
+              labUserName={user.fullName}
+            />
+          </Suspense>
           <Toaster />
         </>
       );
@@ -175,10 +202,12 @@ function AppContent() {
     if (user.role === "service_user") {
       return (
         <>
-          <ServiceDashboard 
-            onLogout={handleLogout}
-            serviceTechName={user.fullName}
-          />
+          <Suspense fallback={<LoadingSpinner />}>
+            <ServiceDashboard 
+              onLogout={handleLogout}
+              serviceTechName={user.fullName}
+            />
+          </Suspense>
           <Toaster />
         </>
       );
@@ -187,10 +216,12 @@ function AppContent() {
     // Otherwise show the regular app layout for other roles
     return (
       <>
-        <AppLayout 
-          onLogout={handleLogout}
-          onChangePassword={handleChangePassword}
-        />
+        <Suspense fallback={<LoadingSpinner />}>
+          <AppLayout 
+            onLogout={handleLogout}
+            onChangePassword={handleChangePassword}
+          />
+        </Suspense>
         <Toaster />
       </>
     );
@@ -198,7 +229,9 @@ function AppContent() {
 
   return (
     <>
-      <HomePage onNavigateToLogin={handleNavigateToLogin} />
+      <Suspense fallback={<LoadingSpinner />}>
+        <HomePage onNavigateToLogin={handleNavigateToLogin} />
+      </Suspense>
       <Toaster />
     </>
   );
